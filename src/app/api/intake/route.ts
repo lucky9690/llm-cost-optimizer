@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MAX_DESCRIPTION_CHARS, validateIntake } from "@/lib/intake";
+import { MAX_DESCRIPTION_CHARS, enforceInferred, validateIntake } from "@/lib/intake";
 import { rateLimit, withinDailyBudget } from "@/lib/guards";
 import { callLlm, pickProvider } from "@/lib/llm";
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   try {
     const result = validateIntake(await callLlm(provider, key, model, description));
     if (!result.ok) return fallback("We couldn't read the AI's answer reliably. Please fill in the form manually.");
-    return NextResponse.json({ ok: true, lines: result.lines });
+    return NextResponse.json({ ok: true, lines: enforceInferred(description, result.lines) });
   } catch {
     return fallback("The AI service had a problem or timed out. Please fill in the form manually.");
   }

@@ -65,3 +65,26 @@ describe("provider handling", () => {
     expect(extractText("anthropic", {})).toBe("");
   });
 });
+
+import { enforceInferred, numbersInText, type IntakeLine } from "../src/lib/intake";
+
+describe("deterministic AI-guess enforcement", () => {
+  const text = "We run a support bot, about 40k chats a month, and a nightly job that tags 200k tickets.";
+  const base = good.lines[0] as IntakeLine;
+  it("reads k / million / comma numbers from the user's text", () => {
+    expect(numbersInText("40k chats, 2 million rows, 1,500 tokens, 0.5k")).toEqual([40000, 2_000_000, 1500, 500]);
+  });
+  it("keeps a number the user wrote un-flagged", () => {
+    const [l] = enforceInferred(text, [{ ...base, requestsPerMonth: 40000, inferred: [] }]);
+    expect(l!.inferred).not.toContain("requestsPerMonth");
+  });
+  it("flags a converted number the model forgot to flag (200k x 30)", () => {
+    const [l] = enforceInferred(text, [{ ...base, requestsPerMonth: 6_000_000, inferred: [] }]);
+    expect(l!.inferred).toContain("requestsPerMonth");
+  });
+  it("flags token counts the user never stated, without duplicating existing flags", () => {
+    const [l] = enforceInferred(text, [{ ...base, requestsPerMonth: 40000, inputTokens: 1500, outputTokens: 250, inferred: ["inputTokens"] }]);
+    expect(l!.inferred.filter((f) => f === "inputTokens")).toHaveLength(1);
+    expect(l!.inferred).toContain("outputTokens");
+  });
+});
