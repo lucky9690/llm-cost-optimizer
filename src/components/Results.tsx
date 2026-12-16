@@ -1,5 +1,6 @@
 import { CATALOG } from "@/lib/catalog";
 import { analyseWorkload, rankOptions } from "@/lib/engine";
+import { zeroLeverHint } from "@/lib/hints";
 import type { Lever, WorkloadLine } from "@/lib/types";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -43,6 +44,7 @@ export default function Results({ lines }: { lines: WorkloadLine[] }) {
         {(Object.keys(a.byLever) as Lever[]).map((k) => (
           <li key={k} className="text-sm">
             <div className="flex justify-between"><span>{LEVER_LABEL[k]}</span><span>{usd(a.byLever[k])}/mo</span></div>
+            {a.byLever[k] < 0.5 && <p className="text-xs text-slate-600">{zeroLeverHint(k, a.lines, CATALOG)}</p>}
             <div className="mt-1 h-3 rounded bg-slate-100"><div className="h-3 rounded bg-indigo-600" style={{ width: `${(a.byLever[k] / max) * 100}%` }} /></div>
           </li>
         ))}

@@ -96,7 +96,7 @@ export default function WorkloadForm() {
           <button type="button" disabled={aiBusy || description.trim() === ""} onClick={askAi} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
             {aiBusy ? "Reading your description…" : "Fill the form for me"}
           </button>
-          <span className="text-xs text-slate-500">{description.length}/{MAX_DESCRIPTION_CHARS}</span>
+          <span className="text-xs text-slate-700">{description.length}/{MAX_DESCRIPTION_CHARS}</span>
         </div>
         <p role="status" className="mt-2 text-sm">{aiMessage}</p>
       </div>
