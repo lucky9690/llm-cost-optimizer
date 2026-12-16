@@ -19,14 +19,14 @@ export const PRICES_CHECKED_ON = "2026-12-16";
 
 export const CATALOG: ModelInfo[] = [
   // OpenAI: Standard, Short context (<= 272k input tokens)
-  { id: "gpt-6.3-astra", provider: "OpenAI", inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.4, batchMultiplier: null, tiers: flat(3) },
-  { id: "gpt-6.2-sol", provider: "OpenAI", inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1, batchMultiplier: null, tiers: flat(2) },
-  { id: "gpt-6-luna", provider: "OpenAI", inputPerM: 0.1, outputPerM: 0.5, cacheReadPerM: 0.01, batchMultiplier: null, tiers: flat(1) },
+  { id: "gpt-6.3-astra", provider: "OpenAI", inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.4, batchMultiplier: 0.5, tiers: flat(3) },
+  { id: "gpt-6.2-sol", provider: "OpenAI", inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1, batchMultiplier: 0.5, tiers: flat(2) },
+  { id: "gpt-6-luna", provider: "OpenAI", inputPerM: 0.1, outputPerM: 0.5, cacheReadPerM: 0.01, batchMultiplier: 0.5, tiers: flat(1) },
 
   // Anthropic (Haiku: rate for prompts up to 100k tokens)
-  { id: "claude-fable-5.2", provider: "Anthropic", inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.2, batchMultiplier: null, tiers: flat(3) },
-  { id: "claude-sonnet-5.5", provider: "Anthropic", inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1, batchMultiplier: null, tiers: flat(2) },
-  { id: "claude-haiku-5.5", provider: "Anthropic", inputPerM: 0.1, outputPerM: 0.5, cacheReadPerM: 0.01, batchMultiplier: null, tiers: flat(1) },
+  { id: "claude-fable-5.2", provider: "Anthropic", inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.2, batchMultiplier: 0.5, tiers: flat(3) },
+  { id: "claude-sonnet-5.5", provider: "Anthropic", inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1, batchMultiplier: 0.5, tiers: flat(2) },
+  { id: "claude-haiku-5.5", provider: "Anthropic", inputPerM: 0.1, outputPerM: 0.5, cacheReadPerM: 0.01, batchMultiplier: 0.5, tiers: flat(1) },
 
   // Google Gemini (Standard; implicit caching only). Batch tab = exactly half, seen for the three Gemini 4 models.
   { id: "gemini-4-carbon", provider: "Google", inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2, batchMultiplier: 0.5, tiers: flat(3) },
@@ -34,10 +34,10 @@ export const CATALOG: ModelInfo[] = [
   { id: "gemini-4-hydrogen", provider: "Google", inputPerM: 1.5, outputPerM: 7.5, cacheReadPerM: 0.075, batchMultiplier: 0.5, tiers: flat(2) },
   { id: "gemini-3.5-flash-lite", provider: "Google", inputPerM: 0.3, outputPerM: 2.5, cacheReadPerM: 0.03, batchMultiplier: null, tiers: flat(1) },
 
-  // Mistral (Standard). TODO: confirm mid-tier model (rows above Large 4 not captured) and batch prices.
-  { id: "mistral-large-4", provider: "Mistral", inputPerM: 0.7, outputPerM: 2.1, cacheReadPerM: 0.07, batchMultiplier: null, tiers: flat(3) },
-  { id: "ministral-3-14b", provider: "Mistral", inputPerM: 0.2, outputPerM: 0.2, cacheReadPerM: null, batchMultiplier: null, tiers: flat(2) },
-  { id: "ministral-3-3b", provider: "Mistral", inputPerM: 0.1, outputPerM: 0.1, cacheReadPerM: null, batchMultiplier: null, tiers: flat(1) },
+  // Mistral (Standard prices; batch = 0.5 read from the Batch tab, every row exactly half). TODO: confirm mid-tier model.
+  { id: "mistral-large-4", provider: "Mistral", inputPerM: 0.7, outputPerM: 2.1, cacheReadPerM: 0.07, batchMultiplier: 0.5, tiers: flat(3) },
+  { id: "ministral-3-14b", provider: "Mistral", inputPerM: 0.2, outputPerM: 0.2, cacheReadPerM: null, batchMultiplier: 0.5, tiers: flat(2) },
+  { id: "ministral-3-3b", provider: "Mistral", inputPerM: 0.1, outputPerM: 0.1, cacheReadPerM: null, batchMultiplier: 0.5, tiers: flat(1) },
 
   // DeepSeek: PEAK-hour list prices (off-peak is exactly half). Only two models exist; no batch mode.
   { id: "deepseek-v4-pro", provider: "DeepSeek", inputPerM: 1.32, outputPerM: 3.96, cacheReadPerM: 0.044, batchMultiplier: null, tiers: flat(3) },

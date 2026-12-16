@@ -84,7 +84,7 @@ export default function WorkloadForm() {
   const num = (v: string) => (v === "" ? 0 : Math.max(0, Number(v) || 0));
   const pct = (v: string) => Math.min(1, num(v) / 100);
   const Guess = ({ i, field }: { i: number; field: keyof WorkloadLine }) =>
-    inferred[i]?.includes(field) ? <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">AI guess</span> : null;
+    inferred[i]?.includes(field) ? <span className="ml-2 inline-block whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">AI guess</span> : null;
 
   return (
     <section aria-labelledby="workload-heading" className="mt-10">

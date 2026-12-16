@@ -23,3 +23,19 @@ describe("price catalog", () => {
     }
   });
 });
+
+import { analyseLine } from "../src/lib/engine";
+import type { WorkloadLine } from "../src/lib/types";
+
+describe("real catalog regression", () => {
+  it("a fully batchable nightly job on gpt-6-luna now shows batch savings", () => {
+    const nightly: WorkloadLine = {
+      modelId: "gpt-6-luna", requestsPerMonth: 6_000_000, inputTokens: 300, outputTokens: 20,
+      task: "classification", quality: "good_enough", cachedPrefixShare: 0, batchableShare: 1,
+    };
+    const r = analyseLine(CATALOG, nightly);
+    expect(r.savingsByLever.batch).toBeGreaterThan(0);
+    const total = Object.values(r.savingsByLever).reduce((a, b) => a + b, 0);
+    expect(total).toBeCloseTo(r.currentMonthly - r.optimisedMonthly, 6);
+  });
+});

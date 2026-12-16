@@ -56,10 +56,11 @@ export default function Results({ lines }: { lines: WorkloadLine[] }) {
             <h4 className="font-medium">Line {i + 1}: {line.modelId} ({line.task})</h4>
             <p className="mt-1 text-sm">{usd(result.currentMonthly)}/mo now → {usd(result.optimisedMonthly)}/mo. Saves {usd(result.currentMonthly - result.optimisedMonthly)}/mo.</p>
             <p className="mt-1 text-sm text-slate-600">{reason(line.modelId, result.recommendedModelId, result.routedToModelId, line.quality, line.task)}</p>
-            <div className="mt-3 overflow-x-auto">
+            <p className="mt-3 text-sm font-medium">Your current model: {line.modelId}, {usd(result.currentMonthly)}/mo as billed today.</p>
+            <div className="mt-1 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Top options for line {i + 1}</caption>
-                <thead><tr><th className="py-1 pr-3">Option</th><th className="pr-3">Provider</th><th className="pr-3">Est. monthly</th><th>Price in / out per 1M</th></tr></thead>
+                <thead><tr><th className="py-1 pr-3">Option</th><th className="pr-3">Provider</th><th className="pr-3">Est. monthly (with caching + batch)</th><th>Price in / out per 1M</th></tr></thead>
                 <tbody>
                   {rankOptions(CATALOG, line).map(({ model, monthly }) => (
                     <tr key={model.id} className="border-t border-slate-100">
