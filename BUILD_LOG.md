@@ -13,8 +13,8 @@
 **Tomorrow:** Make the guess flag reliable, add batch prices, deploy.
 
 ## Day 3 — 2026-12-17
-**Hours worked:** 6
-**Shipped today:** Moved the "AI guess" check into code: any request or token number that does not appear in the user's own text is now flagged, whether or not the model says so. Added verified batch prices for OpenAI, Anthropic and Mistral, and confirmed from Together's documentation that its batch discount does not cover chat models. Added a "your current model" line above each options table and fixed the tag layout. Deployed to Vercel: [paste your live URL]. Sent outreach messages to find three people for the customer conversations.
-**Learned:** Prompt rules are soft, so important checks belong in code. Without batch prices my nightly-job example showed $0 batch savings, so missing data silently produced a wrong result.
-**Stuck on:** https://llm-cost-optimizer-five.vercel.app/
-**Tomorrow:** Real model tiers with a source for each placement, customer conversations, Lighthouse check, the "why is this lever $0" notes.
+**Hours worked:** 7
+**Shipped today:** Moved the "AI guess" check into code: any request or token number that does not appear in the user's own text is now flagged, whether or not the model says so. Added verified batch prices for OpenAI, Anthropic and Mistral, and confirmed from Together's documentation that its batch discount does not cover chat models. Added a "your current model" line above each options table, short explanations for levers that come out at $0, a favicon and a contrast fix. Deployed to Vercel: https://llm-cost-optimizer-five.vercel.app/ . Lighthouse on the live mobile site in Incognito: Performance 90, Accessibility 100, Best Practices 100, SEO 100. Sent outreach messages to find three people for the customer conversations.
+**Learned:** Prompt rules are soft, so important checks belong in code. Without batch prices my nightly-job example showed $0 batch savings, so missing data silently produced a wrong result. Chrome extensions can distort Lighthouse: my first run scored Performance 72, and the clean Incognito run scored 88 to 90.
+**Stuck on:** [a real blocker, or write "nothing major today"]
+**Tomorrow:** Real model tiers with a source for each placement, customer conversations, lead capture.
