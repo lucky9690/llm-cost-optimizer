@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { CATALOG } from "@/lib/catalog";
 import { QUALITIES, TASKS } from "@/lib/schema";
 import { STORAGE_KEY, newLine, parseStored } from "@/lib/workload";
+import { workloadSchema } from "@/lib/schema";
+import Results from "./Results";
 import type { WorkloadLine } from "@/lib/types";
 
 const TASK_LABEL: Record<(typeof TASKS)[number], string> = {
@@ -19,6 +21,15 @@ const input = "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm 
 export default function WorkloadForm() {
   const [lines, setLines] = useState<WorkloadLine[]>([newLine()]);
   const [loaded, setLoaded] = useState(false);
+  const [results, setResults] = useState<WorkloadLine[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const calculate = () => {
+    const parsed = workloadSchema.safeParse(lines);
+    if (!parsed.success) { setError("Please check your numbers: some values are out of range."); setResults(null); return; }
+    setError(null);
+    setResults(parsed.data);
+  };
 
   useEffect(() => {
     let raw: string | null = null;
@@ -93,6 +104,13 @@ export default function WorkloadForm() {
           + Add another line
         </button>
       )}
+      <div className="mt-8">
+        <button type="button" className="rounded-md bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 focus:outline-2 focus:outline-offset-2 focus:outline-indigo-600" onClick={calculate}>
+          Calculate my savings
+        </button>
+        {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      </div>
+      {results && <Results lines={results} />}
     </section>
   );
 }

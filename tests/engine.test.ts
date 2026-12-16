@@ -54,3 +54,22 @@ describe("cost engine", () => {
     for (const v of Object.values(r.savingsByLever)) expect(v).toBeGreaterThanOrEqual(0);
   });
 });
+
+import { analyseWorkload, rankOptions } from "../src/lib/engine";
+
+describe("workload totals and ranking", () => {
+  it("totals equal the sum of lines and lever totals reconcile", () => {
+    const a = analyseWorkload(catalog, [line(), line({ requestsPerMonth: 500_000, quality: "frontier" })]);
+    const sumLines = a.lines.reduce((s, x) => s + x.result.currentMonthly, 0);
+    expect(a.currentMonthly).toBeCloseTo(sumLines, 6);
+    const leverSum = Object.values(a.byLever).reduce((x, y) => x + y, 0);
+    expect(leverSum).toBeCloseTo(a.monthlySavings, 6);
+    expect(a.annualSavings).toBeCloseTo(a.monthlySavings * 12, 6);
+  });
+
+  it("ranks only models meeting the quality bar, cheapest first", () => {
+    const opts = rankOptions(catalog, line({ quality: "good_enough" }));
+    expect(opts.map((o) => o.model.id)).toEqual(["mid", "big"]);
+    expect(opts[0]!.monthly).toBeLessThanOrEqual(opts[1]!.monthly);
+  });
+});

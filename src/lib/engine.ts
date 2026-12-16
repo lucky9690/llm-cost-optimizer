@@ -1,4 +1,4 @@
-import type { LineResult, ModelInfo, Quality, WorkloadLine } from "./types";
+import type { Lever, LineResult, ModelInfo, Quality, WorkloadLine } from "./types";
 
 /** Assumptions (documented in ARCHITECTURE.md). */
 export const COMMITTED_DISCOUNT = 0.2; // flat 20% off list, per the brief
@@ -81,4 +81,41 @@ export function analyseLine(catalog: ModelInfo[], l: WorkloadLine): LineResult {
       committed: afterRouting - optimised,
     },
   };
+}
+
+const MIN_TIER_FOR = MIN_TIER;
+
+/**
+ * Top options for a line: models that meet the quality bar, ranked by monthly cost
+ * with caching and batch applied (so providers are compared on equal footing).
+ */
+export function rankOptions(catalog: ModelInfo[], l: WorkloadLine, limit = 3): { model: ModelInfo; monthly: number }[] {
+  const min = MIN_TIER_FOR[l.quality];
+  return catalog
+    .filter((m) => m.tiers[l.task] >= min)
+    .map((model) => ({ model, monthly: monthlyCost(model, l, { caching: true, batch: true }) }))
+    .sort((a, b) => a.monthly - b.monthly)
+    .slice(0, limit);
+}
+
+export interface WorkloadAnalysis {
+  lines: { line: WorkloadLine; result: LineResult }[];
+  currentMonthly: number;
+  optimisedMonthly: number;
+  monthlySavings: number;
+  annualSavings: number;
+  byLever: Record<Lever, number>;
+}
+
+export function analyseWorkload(catalog: ModelInfo[], lines: WorkloadLine[]): WorkloadAnalysis {
+  const analysed = lines.map((line) => ({ line, result: analyseLine(catalog, line) }));
+  const byLever: Record<Lever, number> = { downgrade: 0, caching: 0, batch: 0, routing: 0, committed: 0 };
+  let current = 0;
+  let optimised = 0;
+  for (const { result } of analysed) {
+    current += result.currentMonthly;
+    optimised += result.optimisedMonthly;
+    for (const k of Object.keys(byLever) as Lever[]) byLever[k] += result.savingsByLever[k];
+  }
+  return { lines: analysed, currentMonthly: current, optimisedMonthly: optimised, monthlySavings: current - optimised, annualSavings: (current - optimised) * 12, byLever };
 }
