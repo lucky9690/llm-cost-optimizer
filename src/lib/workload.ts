@@ -26,3 +26,21 @@ export function parseStored(raw: string | null): WorkloadLine[] {
     return [newLine()];
   }
 }
+
+import type { IntakeLine } from "./intake";
+
+/** Split validated intake output into plain form lines and per-line "AI guess" field names. */
+export function splitIntake(items: IntakeLine[]): { lines: WorkloadLine[]; inferred: string[][] } {
+  const lines: WorkloadLine[] = [];
+  const inferred: string[][] = [];
+  for (const { inferred: guessed, ...line } of items) {
+    lines.push(line);
+    inferred.push(guessed);
+  }
+  return { lines, inferred };
+}
+
+/** Once the user edits a field, it is no longer a guess. */
+export function clearGuess(inferred: string[][], index: number, fields: string[]): string[][] {
+  return inferred.map((f, i) => (i === index ? f.filter((x) => !fields.includes(x)) : f));
+}
