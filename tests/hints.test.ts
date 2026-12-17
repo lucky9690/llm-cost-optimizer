@@ -14,9 +14,14 @@ describe("zero-lever explanations", () => {
     expect(zeroLeverHint("batch", rows({ batchableShare: 0 }), CATALOG)).toMatch(/24 hours/);
   });
   it("explains caching $0 when the recommended model has no cache price", () => {
-    const r = rows({ modelId: "gpt-6.2-sol", cachedPrefixShare: 0.7 });
-    expect(r[0]!.result.recommendedModelId).toBe("ministral-3-14b");
-    expect(zeroLeverHint("caching", r, CATALOG)).toMatch(/no cached-input price/);
+    const flat = { chat: 2, classification: 2, summarisation: 2, code: 2, rag: 2, agentic: 2 } as const;
+    const cat = [
+      { id: "big", provider: "x", inputPerM: 5, outputPerM: 20, cacheReadPerM: 0.5, batchMultiplier: 0.5, tiers: { ...flat, chat: 3 } },
+      { id: "cheap", provider: "x", inputPerM: 0.2, outputPerM: 0.2, cacheReadPerM: null, batchMultiplier: null, tiers: flat },
+    ] as const;
+    const r = analyseWorkload([...cat] as never, [{ ...newLine(), modelId: "big", cachedPrefixShare: 0.7 }]).lines;
+    expect(r[0]!.result.recommendedModelId).toBe("cheap");
+    expect(zeroLeverHint("caching", r, [...cat] as never)).toMatch(/no cached-input price/);
   });
   it("has nothing to say about the committed discount", () => {
     expect(zeroLeverHint("committed", rows(), CATALOG)).toBeNull();
