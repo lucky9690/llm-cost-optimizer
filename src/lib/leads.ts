@@ -5,13 +5,21 @@ import type { ReportPayload } from "./reports";
 export type LeadEnv = Record<string, string | undefined>;
 type Fetch = typeof fetch;
 
-export const storageConfigured = (env: LeadEnv): boolean => Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
+/** The project URL looks like https://<ref>.supabase.co : no password, no path. A postgres:// connection string is the wrong value. */
+export const isValidSupabaseUrl = (url: string | undefined): boolean => /^https?:\/\/[A-Za-z0-9.-]+(:\d+)?\/?$/.test(url ?? "");
+
+export const storageConfigured = (env: LeadEnv): boolean => isValidSupabaseUrl(env.SUPABASE_URL) && Boolean(env.SUPABASE_SERVICE_ROLE_KEY);
 
 async function insert(f: Fetch, env: LeadEnv, table: string, row: Record<string, unknown>): Promise<void> {
   const key = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
   const headers: Record<string, string> = { apikey: key, "content-type": "application/json", Prefer: "return=minimal" };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy JWT-style keys only
-  const res = await f(`${env.SUPABASE_URL}/rest/v1/${table}`, { method: "POST", headers, body: JSON.stringify(row), signal: AbortSignal.timeout(10_000) });
+  let res: Response;
+  try {
+    res = await f(`${env.SUPABASE_URL}/rest/v1/${table}`, { method: "POST", headers, body: JSON.stringify(row), signal: AbortSignal.timeout(10_000) });
+  } catch {
+    throw new Error(`database ${table} insert failed: could not reach the database (check SUPABASE_URL)`);
+  }
   if (!res.ok) throw new Error(`database ${table} insert failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
 }
 

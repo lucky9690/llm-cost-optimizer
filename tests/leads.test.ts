@@ -84,3 +84,18 @@ describe("separate daily budgets", () => {
     expect(withinDailyBudget(1, d, "llm")).toBe(true);
   });
 });
+
+import { isValidSupabaseUrl } from "../src/lib/leads";
+
+describe("SUPABASE_URL sanity check", () => {
+  it("accepts the project URL and rejects a postgres connection string", () => {
+    expect(isValidSupabaseUrl("https://abcdefg.supabase.co")).toBe(true);
+    expect(isValidSupabaseUrl("https://abcdefg.supabase.co/")).toBe(true);
+    expect(isValidSupabaseUrl("postgresql://postgres:secret@db.abcdefg.supabase.co:5432/postgres")).toBe(false);
+    expect(isValidSupabaseUrl("https://user:pass@abcdefg.supabase.co")).toBe(false);
+    expect(isValidSupabaseUrl(undefined)).toBe(false);
+  });
+  it("treats a wrong URL as 'not configured' so no request (and no credentials in logs) is ever made", () => {
+    expect(storageConfigured({ SUPABASE_URL: "postgresql://postgres:x@db.y.supabase.co:5432/postgres", SUPABASE_SERVICE_ROLE_KEY: "k" })).toBe(false);
+  });
+});

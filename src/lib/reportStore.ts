@@ -1,3 +1,4 @@
+import { isValidSupabaseUrl } from "./leads";
 import type { ReportPayload } from "./reports";
 
 /** Ids are random base64url strings. Anything else is rejected before it reaches the database query. */
@@ -15,7 +16,7 @@ export function shareHeadline(p: ReportPayload): string {
 }
 
 export async function getReport(id: string, env: Record<string, string | undefined> = process.env, f: typeof fetch = fetch): Promise<ReportPayload | null> {
-  if (!isValidReportId(id) || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (!isValidReportId(id) || !isValidSupabaseUrl(env.SUPABASE_URL) || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const headers: Record<string, string> = { apikey: key };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;

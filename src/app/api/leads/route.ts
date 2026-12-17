@@ -22,7 +22,10 @@ export async function POST(req: Request) {
   if (input.website) return NextResponse.json({ ok: true, id: "x", url: "/", emailed: false });
 
   const env = process.env;
-  if (!storageConfigured(env)) return fail("Saving reports is not available right now. Your results above are still correct.", 503);
+  if (!storageConfigured(env)) {
+    console.error("lead storage not configured: SUPABASE_URL must be the https://<project>.supabase.co project URL, and SUPABASE_SERVICE_ROLE_KEY must be set");
+    return fail("Saving reports is not available right now. Your results above are still correct.", 503);
+  }
 
   const id = newReportId();
   const payload = buildReportPayload(input.lines);
