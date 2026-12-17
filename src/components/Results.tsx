@@ -1,6 +1,7 @@
 import { CATALOG } from "@/lib/catalog";
 import { analyseWorkload, rankOptions } from "@/lib/engine";
 import { zeroLeverHint } from "@/lib/hints";
+import SaveReport from "./SaveReport";
 import type { Lever, WorkloadLine } from "@/lib/types";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -75,6 +76,7 @@ export default function Results({ lines }: { lines: WorkloadLine[] }) {
           </article>
         ))}
       </div>
+      <SaveReport lines={lines} monthlySavings={a.monthlySavings} />
     </section>
   );
 }
