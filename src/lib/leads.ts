@@ -12,7 +12,7 @@ async function insert(f: Fetch, env: LeadEnv, table: string, row: Record<string,
   const headers: Record<string, string> = { apikey: key, "content-type": "application/json", Prefer: "return=minimal" };
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy JWT-style keys only
   const res = await f(`${env.SUPABASE_URL}/rest/v1/${table}`, { method: "POST", headers, body: JSON.stringify(row), signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`database ${table} insert failed: ${res.status}`);
+  if (!res.ok) throw new Error(`database ${table} insert failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
 }
 
 /** Report first (public, no personal data), then the lead (private) that points at it. */
@@ -47,5 +47,6 @@ export async function sendEmail(f: Fetch, env: LeadEnv, to: string, msg: { subje
     body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject: msg.subject, html: msg.html, text: msg.text }),
     signal: AbortSignal.timeout(10_000),
   });
+  if (!res.ok) console.error("email failed:", res.status, (await res.text()).slice(0, 300));
   return res.ok;
 }

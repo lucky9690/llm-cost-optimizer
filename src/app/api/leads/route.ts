@@ -28,7 +28,8 @@ export async function POST(req: Request) {
   const payload = buildReportPayload(input.lines);
   try {
     await storeReportAndLead(fetch, env, input, id, payload);
-  } catch {
+  } catch (e) {
+    console.error("lead storage failed:", e instanceof Error ? e.message : e);
     return fail("We couldn't save your report. Please try again later.", 502);
   }
 
