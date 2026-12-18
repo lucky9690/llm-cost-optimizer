@@ -2,7 +2,7 @@
 
 **Run everything:** `npm install` then `npm test` (vitest). Run one file: `npx vitest run tests/engine.test.ts`.
 **CI:** `.github/workflows/ci.yml` runs lint, type-check, tests and the production build on every push to `main`.
-**Total:** 61 automated tests in 9 files. Test prices are made up where a test checks maths; the catalog tests check the real data.
+**Total:** 62 automated tests in 9 files. Test prices are made up where a test checks maths; the catalog tests check the real data.
 
 The brief asks for 8 or more tests, at least 5 on the cost engine (including one proving levers are not double-counted) and at least 2 on validating LLM output. Where each requirement is met:
 - **Cost engine (9 tests):** all 8 in `engine.test.ts`, plus the real-catalog regression in `catalog.test.ts`. The no-double-counting proof is "levers sum exactly to total savings (no double counting)".
@@ -49,9 +49,9 @@ The brief asks for 8 or more tests, at least 5 on the cost engine (including one
 ## tests/reportStore.test.ts (4) : public report access
 - accepts generated ids and rejects anything that could alter the query; returns null without any network call for a bad id or missing settings; reads only the payload column, never the leads table; headline is honest when there is little to save
 
-## tests/docs.test.ts (8) : required documents
+## tests/docs.test.ts (9) : required documents
 - GTM.md and UNIT_ECONOMICS.md are 300 to 700 words; METRICS.md is 200 to 500; landing copy limits and FAQ requirements; TESTS.md names every test file
-- README.md has the live URL and at least 5 decisions, and documents every variable in .env.example; ARCHITECTURE.md has a Mermaid diagram and the required sections
+- README.md has the live URL and at least 5 decisions, and documents every variable in .env.example; ARCHITECTURE.md has a Mermaid diagram and the required sections; RETRO.md has five answers of 150 to 400 words each
 
 ## Not covered by automated tests (checked by hand)
 - The React components and the page layout (Lighthouse run on the live mobile site: Performance 90, Accessibility 100, Best Practices 100, SEO 100)

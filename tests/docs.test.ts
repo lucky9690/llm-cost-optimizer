@@ -50,3 +50,16 @@ describe("README and ARCHITECTURE are complete", () => {
     for (const h of ["## Data flow", "## Why this stack", "## How LLM cost and latency stay bounded", "## What I would change to handle 10,000 reports a day"]) expect(md, h).toContain(h);
   });
 });
+
+describe("RETRO.md answers all five questions", () => {
+  it("has five sections of 150 to 400 words each", () => {
+    const md = read("RETRO.md");
+    const parts = md.split(/\n## Question \d: /).slice(1);
+    expect(parts).toHaveLength(5);
+    for (const [i, part] of parts.entries()) {
+      const n = words(part.split("\n").slice(1).join(" "));
+      expect(n, `question ${i + 1}`).toBeGreaterThanOrEqual(150);
+      expect(n, `question ${i + 1}`).toBeLessThanOrEqual(400);
+    }
+  });
+});
