@@ -21,3 +21,32 @@ describe("required documents meet the brief's limits", () => {
     expect(md).toMatch(/MOCKED/);
   });
 });
+
+import { readdirSync } from "node:fs";
+
+describe("TESTS.md stays complete", () => {
+  it("names every test file in the tests folder", () => {
+    const doc = readFileSync("TESTS.md", "utf8");
+    for (const f of readdirSync("tests").filter((n) => n.endsWith(".test.ts"))) expect(doc, f).toContain(`tests/${f}`);
+  });
+});
+
+describe("README and ARCHITECTURE are complete", () => {
+  it("README links the live site and lists at least 5 numbered decisions", () => {
+    const md = read("README.md");
+    expect(md).toContain("https://llm-cost-optimizer-five.vercel.app/");
+    const decisions = md.split("## Decisions")[1]?.split(/\n## /)[0] ?? "";
+    expect((decisions.match(/^\d+\. /gm) ?? []).length).toBeGreaterThanOrEqual(5);
+  });
+  it("README documents every variable in .env.example", () => {
+    const md = read("README.md");
+    const names = read(".env.example").split("\n").map((l) => l.match(/^([A-Z_]+)=/)?.[1]).filter(Boolean) as string[];
+    expect(names.length).toBeGreaterThan(5);
+    for (const n of names) expect(md, n).toContain(n);
+  });
+  it("ARCHITECTURE has a Mermaid diagram and the required sections", () => {
+    const md = read("ARCHITECTURE.md");
+    expect(md).toContain("```mermaid");
+    for (const h of ["## Data flow", "## Why this stack", "## How LLM cost and latency stay bounded", "## What I would change to handle 10,000 reports a day"]) expect(md, h).toContain(h);
+  });
+});
