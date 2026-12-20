@@ -3,7 +3,7 @@
 TokenTrim is a free web tool that shows teams how much they could save on their LLM API bill. A visitor describes their workload in plain English (or fills in a form) and gets a source-backed breakdown of savings from cheaper models, prompt caching, batch pricing, routing and committed capacity, plus a shareable report link. It is built as a lead-generation asset for Meterline (a fictional company) and is aimed at engineers and founders whose LLM bill keeps growing.
 
 - **Live site:** https://llm-cost-optimizer-five.vercel.app/
-- **Demo video:** ADD YOUR VIDEO LINK HERE
+- **Demo video:** https://drive.google.com/file/d/1wxtnLK9n-_RO46OY-oN4_7ywdfM0DXlN/view?usp=sharing
 
 ## Screenshots
 ![Home page with the plain-English intake](docs/screenshots/01-home.png)
