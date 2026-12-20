@@ -1,5 +1,5 @@
 ## Day 1 — 2026-12-15
-**Hours worked:** 7
+**Hours worked:** 5
 **Shipped today:** Read the brief and planned the build: Next.js with TypeScript and Tailwind, a deterministic cost engine, AI only for the plain-English intake, and the order of work. Prepared the starting project with Claude's help: a typed cost engine, a first set of tests and a CI workflow. The first commit was pushed just after midnight, so git dates it Day 2.
 **Learned:** The cost levers have to be applied in a fixed order (cheaper model, caching, batch, routing, committed discount), each measured on what the previous one left, or savings get counted twice. The business documents (GTM, unit economics, customer interviews) carry the biggest share of the score.
 **Stuck on:** The brief is large and I wasn't sure what to build first.
@@ -13,7 +13,7 @@
 **Tomorrow:** Make the guess flag reliable, add batch prices, deploy.
 
 ## Day 3 — 2026-12-17
-**Hours worked:** 7
+**Hours worked:** 6
 **Shipped today:** Moved the "AI guess" check into code: any request or token number that does not appear in the user's own text is now flagged, whether or not the model says so. Added verified batch prices for OpenAI, Anthropic and Mistral, and confirmed from Together's documentation that its batch discount does not cover chat models. Added a "your current model" line above each options table, short explanations for levers that come out at $0, a favicon and a contrast fix. Deployed to Vercel: https://llm-cost-optimizer-five.vercel.app/ . Lighthouse on the live mobile site in Incognito: Performance 90, Accessibility 100, Best Practices 100, SEO 100. Sent outreach messages to find three people for the customer conversations.
 **Learned:** Prompt rules are soft, so important checks belong in code. Without batch prices my nightly-job example showed $0 batch savings, so missing data silently produced a wrong result. Chrome extensions can distort Lighthouse: my first run scored Performance 72, and the clean Incognito run scored 88 to 90.
 **Stuck on:** [a real blocker, or write "nothing major today"]
