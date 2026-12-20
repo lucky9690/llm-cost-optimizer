@@ -2,7 +2,7 @@
 
 **Run everything:** `npm install` then `npm test` (vitest). Run one file: `npx vitest run tests/engine.test.ts`.
 **CI:** `.github/workflows/ci.yml` runs lint, type-check, tests and the production build on every push to `main`.
-**Total:** 62 automated tests in 9 files. Test prices are made up where a test checks maths; the catalog tests check the real data.
+**Total:** 65 automated tests in 9 files. Test prices are made up where a test checks maths; the catalog tests check the real data.
 
 The brief asks for 8 or more tests, at least 5 on the cost engine (including one proving levers are not double-counted) and at least 2 on validating LLM output. Where each requirement is met:
 - **Cost engine (9 tests):** all 8 in `engine.test.ts`, plus the real-catalog regression in `catalog.test.ts`. The no-double-counting proof is "levers sum exactly to total savings (no double counting)".
@@ -24,10 +24,11 @@ The brief asks for 8 or more tests, at least 5 on the cost engine (including one
 - MODEL_TIERS.md has a row with the right tiers for every model in the catalog
 - PRICING_SOURCES.md mentions every provider
 
-## tests/intake.test.ts (13) : AI intake, validation and abuse guards
+## tests/intake.test.ts (16) : AI intake, validation and abuse guards
 - output validation: accepts well-formed JSON (also inside a code fence); rejects non-JSON; rejects unknown model, share above 1 or missing lines; rejects an unknown field in "inferred"; extractJson throws when there is no object
 - abuse guards: rate limit per IP per minute; hard daily call cap that resets the next day
 - provider handling: defaults to Gemini; reads both response shapes and tolerates empty ones
+- failures: moves to a second model when the first is rate limited; never retries real client errors and never makes more than two attempts; clear user messages with no secrets
 - AI-guess enforcement: reads "40k" and "2 million" style numbers; keeps numbers the user wrote un-flagged; flags a converted number the model forgot to flag (200k x 30); flags unstated token counts without duplicates
 
 ## tests/schema.test.ts (5) : workload validation

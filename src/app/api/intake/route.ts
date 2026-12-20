@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { MAX_DESCRIPTION_CHARS, enforceInferred, validateIntake } from "@/lib/intake";
 import { rateLimit, withinDailyBudget } from "@/lib/guards";
-import { callLlm, pickProvider } from "@/lib/llm";
+import { LlmError, callWithFallback, pickProvider, userMessageFor } from "@/lib/llm";
 
-const MAX_DAILY_CALLS = Number(process.env.INTAKE_MAX_DAILY_CALLS ?? 300);
+const MAX_DAILY_CALLS = Number(process.env.INTAKE_MAX_DAILY_CALLS ?? 150);
+export const maxDuration = 30;
 const fallback = (message: string, status = 200) => NextResponse.json({ ok: false, fallback: true, message }, { status });
 
 export async function POST(req: Request) {
@@ -17,15 +18,18 @@ export async function POST(req: Request) {
 
   const provider = pickProvider(process.env);
   const key = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY;
-  const model = process.env.INTAKE_MODEL ?? (provider === "anthropic" ? "claude-haiku-5-5" : "gemini-4-hydrogen");
+  const primary = process.env.INTAKE_MODEL || (provider === "anthropic" ? "claude-haiku-5-5" : "gemini-4-hydrogen");
+  const models = provider === "gemini" && primary !== "gemini-3.5-flash-lite" ? [primary, "gemini-3.5-flash-lite"] : [primary];
   if (!key) return fallback("AI intake is switched off right now. Please fill in the form manually.");
   if (!withinDailyBudget(MAX_DAILY_CALLS)) return fallback("AI intake has reached today's limit. Please use the manual form.");
 
   try {
-    const result = validateIntake(await callLlm(provider, key, model, description));
+    const result = validateIntake(await callWithFallback(provider, key, models, description));
     if (!result.ok) return fallback("We couldn't read the AI's answer reliably. Please fill in the form manually.");
     return NextResponse.json({ ok: true, lines: enforceInferred(description, result.lines) });
-  } catch {
-    return fallback("The AI service had a problem or timed out. Please fill in the form manually.");
+  } catch (e) {
+    const status = e instanceof LlmError ? e.status : 0;
+    console.error(`intake failed: ${e instanceof LlmError ? e.message : "unexpected error"}`);
+    return fallback(userMessageFor(status));
   }
 }

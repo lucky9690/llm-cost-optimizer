@@ -88,3 +88,37 @@ describe("deterministic AI-guess enforcement", () => {
     expect(l!.inferred).toContain("outputTokens");
   });
 });
+
+import { LlmError, callWithFallback, isRetryable, userMessageFor } from "../src/lib/llm";
+
+describe("AI provider failures and fallback", () => {
+  const ok = JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] });
+  const sequence = (...statuses: number[]) => {
+    const urls: string[] = [];
+    let i = 0;
+    const f = (async (u: string) => { urls.push(u); const s = statuses[i++] ?? 500; return new Response(s === 200 ? ok : "x", { status: s }); }) as unknown as typeof fetch;
+    return { f, urls };
+  };
+
+  it("moves to the second model when the first is rate limited", async () => {
+    const { f, urls } = sequence(429, 200);
+    await expect(callWithFallback("gemini", "k", ["gemini-4-hydrogen", "gemini-3.5-flash-lite"], "x", f)).resolves.toBe("{}");
+    expect(urls[0]).toContain("gemini-4-hydrogen");
+    expect(urls[1]).toContain("gemini-3.5-flash-lite");
+  });
+  it("does not retry on a real client error and never makes more than two attempts", async () => {
+    const a = sequence(400, 200);
+    await expect(callWithFallback("gemini", "k", ["a", "b"], "x", a.f)).rejects.toMatchObject({ status: 400 });
+    expect(a.urls).toHaveLength(1);
+    const b = sequence(503, 503, 200);
+    await expect(callWithFallback("gemini", "k", ["a", "b", "c"], "x", b.f)).rejects.toBeInstanceOf(LlmError);
+    expect(b.urls).toHaveLength(2);
+  });
+  it("gives a clear message for busy and slow services, and keeps secrets out of errors", () => {
+    expect(userMessageFor(429)).toMatch(/busy/);
+    expect(userMessageFor(0)).toMatch(/too long/);
+    expect(isRetryable(429)).toBe(true);
+    expect(isRetryable(400)).toBe(false);
+    expect(new LlmError(429, "gemini 429").message).not.toMatch(/key|http/i);
+  });
+});

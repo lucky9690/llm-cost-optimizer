@@ -36,7 +36,7 @@ All are server-only. Never commit real values.
 | `GEMINI_API_KEY` | key for the Gemini provider |
 | `ANTHROPIC_API_KEY` | key for the Anthropic provider |
 | `INTAKE_MODEL` | optional model override for the intake call |
-| `INTAKE_MAX_DAILY_CALLS` | hard daily cap on AI calls (default 300) |
+| `INTAKE_MAX_DAILY_CALLS` | hard daily cap on AI calls (default 150) |
 | `SUPABASE_URL` | the project URL, `https://<project>.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | the secret key, used only on the server |
 | `RESEND_API_KEY` | key for the confirmation email |

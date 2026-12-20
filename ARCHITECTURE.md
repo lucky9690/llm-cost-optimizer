@@ -37,8 +37,8 @@ flowchart LR
 ## How LLM cost and latency stay bounded
 - A small, cheap model (Gemini free tier by default; Claude Haiku as an alternative), `temperature` 0 and a capped output length.
 - Input is capped at 1,000 characters, which is roughly 250 tokens; the prompt is about 500 tokens.
-- A rate limit of 5 AI requests per minute per IP, and a hard daily cap of 300 calls. At the paid Haiku price (about $0.10 and $0.50 per million input and output tokens) one call costs well under $0.001, so the cap bounds spend at roughly **$0.30 a day**, far below the $5 limit. On the free tier it is $0.
-- One call, no retries, and a 15 to 20 second timeout. Any failure returns a clear message and the manual form still works, so the tool never depends on the AI.
+- A rate limit of 5 AI requests per minute per IP, and a hard daily cap of 150 requests. The free Gemini tier costs $0 but has its own usage limits, so the call can fail when it is busy. Worst case on a **paid** plan: about 1,000 input tokens and at most 1,500 output tokens (which also counts thinking tokens) is about $0.013 per call on the larger Gemini model, so the cap bounds spend at roughly **$2 a day**, below the $5 limit. A cheaper model or Claude Haiku costs less.
+- At most two attempts per request: the main model, then a second cheaper Gemini model only if the first is busy or down. Each attempt has a 12 second timeout. Any failure returns a clear message (for example "the free tier is busy") and the manual form still works, so the tool never depends on the AI.
 - Everything after intake (the engine, the report, the page) makes no LLM calls.
 
 ## What I would change to handle 10,000 reports a day
